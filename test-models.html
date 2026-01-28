@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User and Exam Models Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .test-output {
+            background-color: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        .button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        .button:hover {
+            background-color: #2980b9;
+        }
+        .success {
+            color: #27ae60;
+        }
+        .error {
+            color: #e74c3c;
+        }
+        .demo-section {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            background-color: #ecf0f1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 User and Exam Models Test Suite</h1>
+        
+        <div class="test-section">
+            <h2>📋 Test Controls</h2>
+            <button class="button" onclick="runAllTests()">Run All Tests</button>
+            <button class="button" onclick="runUserTests()">Run User Tests Only</button>
+            <button class="button" onclick="runExamTests()">Run Exam Tests Only</button>
+            <button class="button" onclick="runIntegrityTests()">Run Integrity Tests</button>
+            <button class="button" onclick="clearOutput()">Clear Output</button>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Test Output</h2>
+            <div id="testOutput" class="test-output">Click "Run All Tests" to start testing...</div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🔍 Live Demo</h2>
+            <button class="button" onclick="demoUserModel()">Demo User Model</button>
+            <button class="button" onclick="demoExamModel()">Demo Exam Model</button>
+            <button class="button" onclick="demoDataIntegrity()">Demo Data Integrity</button>
+            <div id="demoOutput" class="test-output" style="max-height: 300px;">Demo output will appear here...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>📖 Model Information</h2>
+            <h3>User Model Features:</h3>
+            <ul>
+                <li>✅ Email and password validation</li>
+                <li>✅ Profile completeness checking</li>
+                <li>✅ Data serialization/deserialization</li>
+                <li>✅ Data integrity validation</li>
+                <li>✅ Age validation (16-65 years)</li>
+                <li>✅ Role-based access control</li>
+            </ul>
+            
+            <h3>Exam Model Features:</h3>
+            <ul>
+                <li>✅ Comprehensive exam data validation</li>
+                <li>✅ Date logic validation (deadlines before exam dates)</li>
+                <li>✅ Status checking (upcoming, completed, results available)</li>
+                <li>✅ Application deadline management</li>
+                <li>✅ Data serialization/deserialization</li>
+                <li>✅ Eligibility criteria validation</li>
+            </ul>
+
+            <h3>Data Integrity Features:</h3>
+            <ul>
+                <li>✅ Corruption detection for all stored data</li>
+                <li>✅ Automatic data repair capabilities</li>
+                <li>✅ Comprehensive integrity checking</li>
+                <li>✅ Error reporting and logging</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Include the models and test files -->
+    <script src="js/models.js"></script>
+    <script src="js/models.test.js"></script>
+
+    <script>
+        // Override console.log to capture output
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        let testOutput = '';
+
+        function captureConsoleOutput() {
+            testOutput = '';
+            console.log = function(...args) {
+                testOutput += args.join(' ') + '\n';
+                originalConsoleLog.apply(console, args);
+            };
+            console.error = function(...args) {
+                testOutput += args.join(' ') + '\n';
+                originalConsoleError.apply(console, args);
+            };
+        }
+
+        function restoreConsoleOutput() {
+            console.log = originalConsoleLog;
+            console.error = originalConsoleError;
+        }
+
+        function displayOutput(output) {
+            document.getElementById('testOutput').textContent = output;
+        }
+
+        function clearOutput() {
+            document.getElementById('testOutput').textContent = 'Output cleared...';
+            document.getElementById('demoOutput').textContent = 'Demo output cleared...';
+        }
+
+        function runAllTests() {
+            captureConsoleOutput();
+            runAllTests();
+            restoreConsoleOutput();
+            displayOutput(testOutput);
+        }
+
+        function runUserTests() {
+            captureConsoleOutput();
+            
+            console.log('👤 Running User Model Tests Only...\n');
+            
+            let passed = 0;
+            let total = 0;
+
+            // Run user-specific tests
+            total++; if (runTest('User Creation', testUserCreation)) passed++;
+            total++; if (runTest('User Validation', testUserValidation)) passed++;
+            total++; if (runTest('User Email Validation', testUserEmailValidation)) passed++;
+            total++; if (runTest('User Password Validation', testUserPasswordValidation)) passed++;
+            total++; if (runTest('User Date of Birth Validation', testUserDateOfBirthValidation)) passed++;
+            total++; if (runTest('User Profile Completeness', testUserProfileCompleteness)) passed++;
+            total++; if (runTest('User Serialization', testUserSerialization)) passed++;
+            total++; if (runTest('User Integrity Check', testUserIntegrityCheck)) passed++;
+            total++; if (runTest('User Profile Update', testUserProfileUpdate)) passed++;
+
+            console.log(`\n📊 User Test Results: ${passed}/${total} tests passed`);
+            
+            restoreConsoleOutput();
+            displayOutput(testOutput);
+        }
+
+        function runExamTests() {
+            captureConsoleOutput();
+            
+            console.log('📋 Running Exam Model Tests Only...\n');
+            
+            let passed = 0;
+            let total = 0;
+
+            // Run exam-specific tests
+            total++; if (runTest('Exam Creation', testExamCreation)) passed++;
+            total++; if (runTest('Exam Validation', testExamValidation)) passed++;
+            total++; if (runTest('Exam Date Logic Validation', testExamDateLogicValidation)) passed++;
+            total++; if (runTest('Exam Serialization', testExamSerialization)) passed++;
+            total++; if (runTest('Exam Integrity Check', testExamIntegrityCheck)) passed++;
+            total++; if (runTest('Exam Status Methods', testExamStatusMethods)) passed++;
+            total++; if (runTest('Exam Update', testExamUpdate)) passed++;
+
+            console.log(`\n📊 Exam Test Results: ${passed}/${total} tests passed`);
+            
+            restoreConsoleOutput();
+            displayOutput(testOutput);
+        }
+
+        function runIntegrityTests() {
+            captureConsoleOutput();
+            
+            console.log('🔍 Running Data Integrity Tests Only...\n');
+            
+            let passed = 0;
+            let total = 0;
+
+            total++; if (runTest('Data Integrity Checker', testDataIntegrityChecker)) passed++;
+
+            console.log(`\n📊 Integrity Test Results: ${passed}/${total} tests passed`);
+            
+            restoreConsoleOutput();
+            displayOutput(testOutput);
+        }
+
+        function demoUserModel() {
+            const demoOutput = document.getElementById('demoOutput');
+            let output = '👤 User Model Demo\n\n';
+
+            try {
+                // Create a sample user
+                const user = new User({
+                    email: 'demo@example.com',
+                    password: 'demopass123',
+                    role: 'user',
+                    profile: {
+                        fullName: 'Demo User',
+                        dateOfBirth: '1990-05-15',
+                        educationDetails: 'Bachelor of Computer Science',
+                        caste: 'General',
+                        domainOfInterest: 'Software Development'
+                    }
+                });
+
+                output += '✅ User created successfully\n';
+                output += `📧 Email: ${user.email}\n`;
+                output += `👤 Name: ${user.profile.fullName}\n`;
+                output += `🎓 Education: ${user.profile.educationDetails}\n`;
+
+                // Validate user
+                const validation = user.validate();
+                output += `\n🔍 Validation: ${validation.isValid ? 'PASSED' : 'FAILED'}\n`;
+                if (!validation.isValid) {
+                    output += `❌ Errors: ${validation.errors.join(', ')}\n`;
+                }
+
+                // Check profile completeness
+                const isComplete = user.checkProfileCompleteness();
+                output += `📋 Profile Complete: ${isComplete ? 'YES' : 'NO'}\n`;
+
+                // Test serialization
+                const serialized = user.serialize();
+                output += `💾 Serialization: SUCCESS (${serialized.length} characters)\n`;
+
+                const deserialized = User.deserialize(serialized);
+                output += `📤 Deserialization: SUCCESS\n`;
+                output += `✅ Data integrity maintained: ${deserialized.email === user.email}\n`;
+
+            } catch (error) {
+                output += `❌ Error: ${error.message}\n`;
+            }
+
+            demoOutput.textContent = output;
+        }
+
+        function demoExamModel() {
+            const demoOutput = document.getElementById('demoOutput');
+            let output = '📋 Exam Model Demo\n\n';
+
+            try {
+                // Create a sample exam
+                const exam = new Exam({
+                    title: 'Demo Government Exam 2024',
+                    description: 'This is a demonstration exam for testing the exam model functionality',
+                    domain: 'Civil Services',
+                    applicationFee: 150,
+                    applicationDeadline: '2024-06-15',
+                    examDate: '2024-08-20',
+                    resultDate: '2024-10-15',
+                    eligibilityCriteria: [
+                        'Graduate degree from recognized university',
+                        'Age between 21-30 years',
+                        'Indian citizenship required'
+                    ],
+                    createdBy: 'admin'
+                });
+
+                output += '✅ Exam created successfully\n';
+                output += `📋 Title: ${exam.title}\n`;
+                output += `🏢 Domain: ${exam.domain}\n`;
+                output += `💰 Fee: ₹${exam.applicationFee}\n`;
+                output += `📅 Exam Date: ${exam.examDate}\n`;
+
+                // Validate exam
+                const validation = exam.validate();
+                output += `\n🔍 Validation: ${validation.isValid ? 'PASSED' : 'FAILED'}\n`;
+                if (!validation.isValid) {
+                    output += `❌ Errors: ${validation.errors.join(', ')}\n`;
+                }
+
+                // Check exam status
+                output += `📊 Status: ${exam.getStatus()}\n`;
+                output += `🔮 Is Upcoming: ${exam.isUpcoming()}\n`;
+                output += `📝 Applications Open: ${exam.isApplicationOpen()}\n`;
+                output += `📊 Has Results: ${exam.hasResults()}\n`;
+
+                // Test serialization
+                const serialized = exam.serialize();
+                output += `\n💾 Serialization: SUCCESS (${serialized.length} characters)\n`;
+
+                const deserialized = Exam.deserialize(serialized);
+                output += `📤 Deserialization: SUCCESS\n`;
+                output += `✅ Data integrity maintained: ${deserialized.title === exam.title}\n`;
+
+            } catch (error) {
+                output += `❌ Error: ${error.message}\n`;
+            }
+
+            demoOutput.textContent = output;
+        }
+
+        function demoDataIntegrity() {
+            const demoOutput = document.getElementById('demoOutput');
+            let output = '🔍 Data Integrity Demo\n\n';
+
+            try {
+                // Create mock data manager
+                const mockDataManager = {
+                    storageKeys: {
+                        USERS: 'users',
+                        EXAMS: 'exams'
+                    },
+                    getItem: function(key) {
+                        if (key === 'users') {
+                            return [
+                                {
+                                    id: 'user_1',
+                                    email: 'valid@example.com',
+                                    role: 'user',
+                                    createdAt: '2024-01-01T00:00:00.000Z'
+                                },
+                                {
+                                    // Corrupted user - missing required fields
+                                    email: 'corrupted@example.com'
+                                },
+                                {
+                                    id: 'user_3',
+                                    email: 'another@example.com',
+                                    role: 'admin',
+                                    createdAt: '2024-01-02T00:00:00.000Z'
+                                }
+                            ];
+                        }
+                        if (key === 'exams') {
+                            return [
+                                {
+                                    id: 'exam_1',
+                                    title: 'Valid Exam',
+                                    domain: 'Test Domain',
+                                    createdAt: '2024-01-01T00:00:00.000Z'
+                                },
+                                {
+                                    // Corrupted exam - missing required fields
+                                    title: 'Corrupted Exam'
+                                }
+                            ];
+                        }
+                        return null;
+                    },
+                    getCurrentSession: function() {
+                        return { userId: 'user_1', email: 'test@example.com' };
+                    }
+                };
+
+                output += '📊 Checking data integrity...\n\n';
+
+                const integrityResult = DataIntegrityChecker.checkAllData(mockDataManager);
+                
+                output += `🔍 Overall Status: ${integrityResult.isValid ? 'VALID' : 'CORRUPTED'}\n`;
+                output += `❌ Errors Found: ${integrityResult.errors.length}\n`;
+                output += `⚠️  Warnings: ${integrityResult.warnings.length}\n`;
+                output += `🗑️  Corrupted Items: ${integrityResult.corruptedItems.length}\n\n`;
+
+                if (integrityResult.errors.length > 0) {
+                    output += '📋 Error Details:\n';
+                    integrityResult.errors.forEach((error, index) => {
+                        output += `  ${index + 1}. ${error}\n`;
+                    });
+                }
+
+                if (integrityResult.corruptedItems.length > 0) {
+                    output += '\n🗑️  Corrupted Items:\n';
+                    integrityResult.corruptedItems.forEach((item, index) => {
+                        output += `  ${index + 1}. Type: ${item.type}, Index: ${item.index}, ID: ${item.id || 'N/A'}\n`;
+                    });
+
+                    // Demo repair functionality
+                    output += '\n🔧 Attempting to repair corrupted data...\n';
+                    const repairResult = DataIntegrityChecker.repairCorruptedData(mockDataManager, integrityResult.corruptedItems);
+                    
+                    output += `✅ Repaired: ${repairResult.repaired}\n`;
+                    output += `🗑️  Removed: ${repairResult.removed}\n`;
+                    output += `❌ Failed: ${repairResult.failed}\n`;
+                }
+
+            } catch (error) {
+                output += `❌ Error: ${error.message}\n`;
+            }
+
+            demoOutput.textContent = output;
+        }
+
+        // Auto-run tests on page load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                runAllTests();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

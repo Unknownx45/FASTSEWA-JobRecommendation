@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin dashboard for managing government exam information, user accounts, and system settings.">
+    <meta name="keywords" content="admin, dashboard, government exams, user management, exam management">
+    <meta name="author" content="Government Exam Info">
+    <title>Admin Dashboard - Government Exam Information</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <!-- Admin Header -->
+    <div id="adminHeader">
+        <!-- Admin header will be populated by AdminController -->
+    </div>
+
+    <!-- Admin Navigation -->
+    <div id="adminNavigation">
+        <!-- Admin navigation will be populated by AdminController -->
+    </div>
+
+    <!-- Main Content -->
+    <main class="admin-main" role="main">
+        <div id="adminContent">
+            <!-- Admin content will be populated by AdminController -->
+        </div>
+    </main>
+
+    <!-- Add Exam Modal -->
+    <div class="modal" id="addExamModal" role="dialog" aria-labelledby="add-exam-title" aria-hidden="true">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="add-exam-title" class="modal-title">Add New Exam</h2>
+                <button class="modal-close" onclick="closeAddExamModal()" aria-label="Close modal">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addExamForm" class="exam-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="examTitle" class="form-label">Exam Title *</label>
+                            <input type="text" id="examTitle" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="examDomain" class="form-label">Domain *</label>
+                            <select id="examDomain" class="form-select" required>
+                                <option value="">Select Domain</option>
+                                <option value="engineering">Engineering</option>
+                                <option value="medical">Medical</option>
+                                <option value="banking">Banking</option>
+                                <option value="railway">Railway</option>
+                                <option value="ssc">SSC</option>
+                                <option value="upsc">UPSC</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="examDescription" class="form-label">Description</label>
+                        <textarea id="examDescription" class="form-textarea" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="applicationDeadline" class="form-label">Application Deadline *</label>
+                            <input type="date" id="applicationDeadline" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="examDate" class="form-label">Exam Date *</label>
+                            <input type="date" id="examDate" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="applicationFee" class="form-label">Application Fee (₹)</label>
+                            <input type="number" id="applicationFee" class="form-input" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="resultDate" class="form-label">Expected Result Date</label>
+                            <input type="date" id="resultDate" class="form-input">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eligibilityCriteria" class="form-label">Eligibility Criteria</label>
+                        <textarea id="eligibilityCriteria" class="form-textarea" rows="3" placeholder="Enter eligibility criteria (one per line)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddExamModal()">
+                    Cancel
+                </button>
+                <button type="submit" form="addExamForm" class="btn btn-primary">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    Add Exam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Notification Modal -->
+    <div class="modal" id="sendNotificationModal" role="dialog" aria-labelledby="send-notification-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="send-notification-title" class="modal-title">Send Notification</h2>
+                <button class="modal-close" onclick="closeSendNotificationModal()" aria-label="Close modal">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="sendNotificationForm">
+                    <div class="form-group">
+                        <label for="notificationTitle" class="form-label">Title *</label>
+                        <input type="text" id="notificationTitle" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notificationMessage" class="form-label">Message *</label>
+                        <textarea id="notificationMessage" class="form-textarea" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notificationTarget" class="form-label">Send To</label>
+                        <select id="notificationTarget" class="form-select">
+                            <option value="all">All Users</option>
+                            <option value="domain">Users by Domain</option>
+                            <option value="recent">Recent Users (Last 30 days)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="domainSelection" style="display: none;">
+                        <label for="targetDomain" class="form-label">Target Domain</label>
+                        <select id="targetDomain" class="form-select">
+                            <option value="engineering">Engineering</option>
+                            <option value="medical">Medical</option>
+                            <option value="banking">Banking</option>
+                            <option value="railway">Railway</option>
+                            <option value="ssc">SSC</option>
+                            <option value="upsc">UPSC</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeSendNotificationModal()">
+                    Cancel
+                </button>
+                <button type="submit" form="sendNotificationForm" class="btn btn-primary">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    Send Notification
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/error-handler.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/admin-controller.js"></script>
+    <script>
+        // Initialize admin dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                const adminController = new AdminController(dataManager, authManager);
+                
+                // Store globally for access from onclick handlers
+                window.GovExamApp = {
+                    dataManager: dataManager,
+                    authManager: authManager,
+                    adminController: adminController,
+                    ui: {
+                        showNotification: function(message, type = 'info') {
+                            // Simple notification system
+                            const notification = document.createElement('div');
+                            notification.className = `notification notification-${type}`;
+                            notification.innerHTML = `
+                                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                                <span>${message}</span>
+                                <button onclick="this.parentElement.remove()" aria-label="Close notification">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            `;
+                            
+                            document.body.appendChild(notification);
+                            
+                            // Auto-remove after 5 seconds
+                            setTimeout(() => {
+                                if (notification.parentElement) {
+                                    notification.remove();
+                                }
+                            }, 5000);
+                        }
+                    }
+                };
+                
+                // Set up router with auth manager
+                if (window.GovExamApp.router) {
+                    window.GovExamApp.router.setAuthManager(authManager);
+                }
+                
+            } catch (error) {
+                console.error('Failed to initialize admin dashboard:', error);
+                document.body.innerHTML = `
+                    <div class="error-page">
+                        <h1>Admin Dashboard Error</h1>
+                        <p>Failed to load admin dashboard. Please refresh the page or contact support.</p>
+                        <button onclick="location.reload()" class="btn btn-primary">Refresh Page</button>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

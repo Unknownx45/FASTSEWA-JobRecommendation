@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataManager Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>DataManager Test Suite</h1>
+    <p>This page tests the DataManager class functionality.</p>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="clearResults()">Clear Results</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+    </div>
+    
+    <div id="test-results"></div>
+    
+    <script src="js/data-manager.js"></script>
+    <script>
+        let testResults = [];
+        
+        function logResult(testName, success, message, data = null) {
+            const result = {
+                testName,
+                success,
+                message,
+                data,
+                timestamp: new Date().toISOString()
+            };
+            testResults.push(result);
+            displayResult(result);
+        }
+        
+        function displayResult(result) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${result.success ? 'success' : 'error'}`;
+            
+            let content = `<strong>${result.testName}</strong>: ${result.message}`;
+            if (result.data) {
+                content += `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
+            }
+            
+            resultDiv.innerHTML = content;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+            testResults = [];
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            logResult('Storage Clear', true, 'Local storage cleared successfully');
+        }
+        
+        function runAllTests() {
+            clearResults();
+            
+            try {
+                // Test 1: DataManager Initialization
+                const dataManager = new DataManager();
+                logResult('Initialization', true, 'DataManager created successfully');
+                
+                // Test 2: Basic Storage Operations
+                const testData = { test: 'value', number: 123 };
+                const setSuccess = dataManager.setItem('test_key', testData);
+                const retrievedData = dataManager.getItem('test_key');
+                
+                if (setSuccess && JSON.stringify(retrievedData) === JSON.stringify(testData)) {
+                    logResult('Basic Storage', true, 'Set and get operations work correctly', retrievedData);
+                } else {
+                    logResult('Basic Storage', false, 'Set or get operation failed');
+                }
+                
+                // Test 3: User CRUD Operations
+                const validUser = {
+                    email: 'test@example.com',
+                    password: 'password123',
+                    role: 'user',
+                    profile: {
+                        fullName: 'Test User',
+                        dateOfBirth: '1990-01-01',
+                        educationDetails: 'Bachelor Degree',
+                        caste: 'General',
+                        domainOfInterest: 'Civil Services'
+                    }
+                };
+                
+                const savedUser = dataManager.saveUser(validUser);
+                if (savedUser && savedUser.id && savedUser.email === validUser.email) {
+                    logResult('User Save', true, 'User saved successfully', {
+                        id: savedUser.id,
+                        email: savedUser.email,
+                        hasProfile: !!savedUser.profile
+                    });
+                    
+                    // Test user retrieval
+                    const retrievedUser = dataManager.getUser(savedUser.id);
+                    if (retrievedUser && retrievedUser.id === savedUser.id) {
+                        logResult('User Retrieval', true, 'User retrieved successfully (password excluded)', {
+                            id: retrievedUser.id,
+                            email: retrievedUser.email,
+                            hasPassword: !!retrievedUser.password
+                        });
+                    } else {
+                        logResult('User Retrieval', false, 'Failed to retrieve user');
+                    }
+                } else {
+                    logResult('User Save', false, 'Failed to save user');
+                }
+                
+                // Test 4: Duplicate Email Prevention
+                try {
+                    dataManager.saveUser({ ...validUser, email: validUser.email });
+                    logResult('Duplicate Prevention', false, 'Should have prevented duplicate email');
+                } catch (error) {
+                    if (error.message.includes('already exists')) {
+                        logResult('Duplicate Prevention', true, 'Correctly prevented duplicate email registration');
+                    } else {
+                        logResult('Duplicate Prevention', false, `Unexpected error: ${error.message}`);
+                    }
+                }
+                
+                // Test 5: Exam Operations
+                const validExam = {
+                    title: 'Test Exam 2024',
+                    description: 'Test exam description',
+                    domain: 'Civil Services',
+                    applicationFee: 100,
+                    applicationDeadline: '2024-03-15',
+                    examDate: '2024-06-02',
+                    resultDate: '2024-08-15',
+                    eligibilityCriteria: ['Graduate degree required'],
+                    isActive: true,
+                    createdBy: 'admin'
+                };
+                
+                const savedExam = dataManager.saveExam(validExam);
+                if (savedExam && savedExam.id && savedExam.title === validExam.title) {
+                    logResult('Exam Save', true, 'Exam saved successfully', {
+                        id: savedExam.id,
+                        title: savedExam.title,
+                        domain: savedExam.domain
+                    });
+                    
+                    // Test exam retrieval by domain
+                    const domainExams = dataManager.getExamsByDomain('Civil Services');
+                    if (Array.isArray(domainExams) && domainExams.length > 0) {
+                        logResult('Exam Domain Filter', true, `Found ${domainExams.length} exams in Civil Services domain`);
+                    } else {
+                        logResult('Exam Domain Filter', false, 'Failed to retrieve exams by domain');
+                    }
+                } else {
+                    logResult('Exam Save', false, 'Failed to save exam');
+                }
+                
+                // Test 6: Session Management
+                const sessionSuccess = dataManager.createSession('test_user_123', 'test@example.com', 'user');
+                const currentSession = dataManager.getCurrentSession();
+                
+                if (sessionSuccess && currentSession && currentSession.userId === 'test_user_123') {
+                    logResult('Session Management', true, 'Session created and retrieved successfully', {
+                        userId: currentSession.userId,
+                        email: currentSession.email,
+                        isActive: currentSession.isActive
+                    });
+                } else {
+                    logResult('Session Management', false, 'Failed to create or retrieve session');
+                }
+                
+                // Test 7: Data Validation
+                const validationTests = [
+                    {
+                        name: 'Valid Email',
+                        test: () => dataManager.isValidEmail('test@example.com'),
+                        expected: true
+                    },
+                    {
+                        name: 'Invalid Email',
+                        test: () => dataManager.isValidEmail('invalid-email'),
+                        expected: false
+                    },
+                    {
+                        name: 'Valid Date',
+                        test: () => dataManager.isValidDate('2024-01-01'),
+                        expected: true
+                    },
+                    {
+                        name: 'Invalid Date',
+                        test: () => dataManager.isValidDate('invalid-date'),
+                        expected: false
+                    }
+                ];
+                
+                let validationPassed = 0;
+                validationTests.forEach(test => {
+                    const result = test.test();
+                    if (result === test.expected) {
+                        validationPassed++;
+                    }
+                });
+                
+                if (validationPassed === validationTests.length) {
+                    logResult('Data Validation', true, `All ${validationTests.length} validation tests passed`);
+                } else {
+                    logResult('Data Validation', false, `Only ${validationPassed}/${validationTests.length} validation tests passed`);
+                }
+                
+                // Test 8: Error Handling
+                try {
+                    dataManager.getUser(); // Should throw error for missing ID
+                    logResult('Error Handling', false, 'Should have thrown error for missing user ID');
+                } catch (error) {
+                    if (error.message.includes('required')) {
+                        logResult('Error Handling', true, 'Correctly handled missing parameter error');
+                    } else {
+                        logResult('Error Handling', false, `Unexpected error: ${error.message}`);
+                    }
+                }
+                
+                // Test 9: Admin Functions
+                const transactions = dataManager.getAdminTransactions();
+                const systemStats = dataManager.getSystemStats();
+                
+                if (Array.isArray(transactions) && typeof systemStats === 'object') {
+                    logResult('Admin Functions', true, 'Admin functions working correctly', {
+                        transactionCount: transactions.length,
+                        totalUsers: systemStats.totalUsers,
+                        totalExams: systemStats.totalExams
+                    });
+                } else {
+                    logResult('Admin Functions', false, 'Admin functions not working correctly');
+                }
+                
+                // Test 10: Data Export
+                if (savedUser && savedUser.id) {
+                    try {
+                        const exportData = dataManager.exportUserData(savedUser.id);
+                        if (exportData && exportData.user && exportData.exportDate) {
+                            logResult('Data Export', true, 'User data exported successfully', {
+                                userId: exportData.user.id,
+                                exportDate: exportData.exportDate,
+                                version: exportData.version
+                            });
+                        } else {
+                            logResult('Data Export', false, 'Export data incomplete');
+                        }
+                    } catch (error) {
+                        logResult('Data Export', false, `Export failed: ${error.message}`);
+                    }
+                }
+                
+                // Summary
+                const successCount = testResults.filter(r => r.success).length;
+                const totalCount = testResults.length;
+                
+                const summaryDiv = document.createElement('div');
+                summaryDiv.className = `test-result ${successCount === totalCount ? 'success' : 'info'}`;
+                summaryDiv.innerHTML = `<strong>Test Summary</strong>: ${successCount}/${totalCount} tests passed`;
+                document.getElementById('test-results').appendChild(summaryDiv);
+                
+            } catch (error) {
+                logResult('Test Suite', false, `Test suite failed: ${error.message}`);
+            }
+        }
+        
+        // Auto-run tests when page loads
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+</html>

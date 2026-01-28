@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete your profile to get personalized government exam recommendations based on your interests and qualifications.">
+    <meta name="keywords" content="profile setup, government exams, personalization, education details, domain of interest">
+    <meta name="author" content="Government Exam Info">
+    <title>Profile Setup - Government Exam Information</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/profile.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="profile-body">
+    <!-- Header -->
+    <header class="profile-header" role="banner">
+        <nav class="profile-nav" role="navigation" aria-label="Profile navigation">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <a href="index.html" class="brand-link" aria-label="Government Exam Info Home">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <span>GovExam Info</span>
+                    </a>
+                </div>
+                
+                <div class="nav-actions">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                        Dashboard
+                    </a>
+                    <button class="nav-link logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="profile-main" role="main">
+        <div class="profile-container">
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step active" id="step1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Personal Info</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Education</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Preferences</div>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Complete</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="profile-card">
+                <div class="profile-header-content">
+                    <h1 class="profile-title" id="profileTitle">Complete Your Profile</h1>
+                    <p class="profile-subtitle" id="profileSubtitle">
+                        Help us personalize your exam recommendations by providing some basic information
+                    </p>
+                </div>
+
+                <form class="profile-form" id="profileForm" novalidate>
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" id="personalInfo">
+                        <div class="step-header">
+                            <h2 class="step-title">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                                Personal Information
+                            </h2>
+                            <p class="step-description">Tell us about yourself</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fullName" class="form-label">
+                                Full Name
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                                <input 
+                                    type="text" 
+                                    id="fullName" 
+                                    name="fullName" 
+                                    class="form-input" 
+                                    placeholder="Enter your full name"
+                                    required
+                                    autocomplete="name"
+                                    aria-describedby="fullName-error"
+                                >
+                            </div>
+                            <div class="error-message" id="fullName-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dateOfBirth" class="form-label">
+                                Date of Birth
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-calendar-alt input-icon" aria-hidden="true"></i>
+                                <input 
+                                    type="date" 
+                                    id="dateOfBirth" 
+                                    name="dateOfBirth" 
+                                    class="form-input" 
+                                    required
+                                    autocomplete="bday"
+                                    aria-describedby="dateOfBirth-error dateOfBirth-help"
+                                >
+                            </div>
+                            <div class="help-text" id="dateOfBirth-help">This helps us show age-appropriate exam opportunities</div>
+                            <div class="error-message" id="dateOfBirth-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="caste" class="form-label">
+                                Category
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-users input-icon" aria-hidden="true"></i>
+                                <select 
+                                    id="caste" 
+                                    name="caste" 
+                                    class="form-select" 
+                                    required
+                                    aria-describedby="caste-error caste-help"
+                                >
+                                    <option value="">Select your category</option>
+                                    <option value="general">General</option>
+                                    <option value="obc">OBC (Other Backward Classes)</option>
+                                    <option value="sc">SC (Scheduled Caste)</option>
+                                    <option value="st">ST (Scheduled Tribe)</option>
+                                    <option value="ews">EWS (Economically Weaker Section)</option>
+                                </select>
+                            </div>
+                            <div class="help-text" id="caste-help">This helps us show relevant reservation information</div>
+                            <div class="error-message" id="caste-error" role="alert" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Education Details -->
+                    <div class="form-step" id="educationInfo">
+                        <div class="step-header">
+                            <h2 class="step-title">
+                                <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                                Education Details
+                            </h2>
+                            <p class="step-description">Share your educational background</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="highestQualification" class="form-label">
+                                Highest Qualification
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-certificate input-icon" aria-hidden="true"></i>
+                                <select 
+                                    id="highestQualification" 
+                                    name="highestQualification" 
+                                    class="form-select" 
+                                    required
+                                    aria-describedby="highestQualification-error"
+                                >
+                                    <option value="">Select your highest qualification</option>
+                                    <option value="10th">10th Standard</option>
+                                    <option value="12th">12th Standard</option>
+                                    <option value="diploma">Diploma</option>
+                                    <option value="graduation">Graduation (Bachelor's)</option>
+                                    <option value="postgraduation">Post Graduation (Master's)</option>
+                                    <option value="phd">PhD/Doctorate</option>
+                                </select>
+                            </div>
+                            <div class="error-message" id="highestQualification-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fieldOfStudy" class="form-label">
+                                Field of Study
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-book input-icon" aria-hidden="true"></i>
+                                <select 
+                                    id="fieldOfStudy" 
+                                    name="fieldOfStudy" 
+                                    class="form-select" 
+                                    required
+                                    aria-describedby="fieldOfStudy-error"
+                                >
+                                    <option value="">Select your field of study</option>
+                                    <option value="engineering">Engineering & Technology</option>
+                                    <option value="medical">Medical & Health Sciences</option>
+                                    <option value="commerce">Commerce & Management</option>
+                                    <option value="arts">Arts & Humanities</option>
+                                    <option value="science">Pure Sciences</option>
+                                    <option value="law">Law</option>
+                                    <option value="agriculture">Agriculture</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="error-message" id="fieldOfStudy-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group" id="otherFieldGroup" style="display: none;">
+                            <label for="otherField" class="form-label">
+                                Please specify your field of study
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-edit input-icon" aria-hidden="true"></i>
+                                <input 
+                                    type="text" 
+                                    id="otherField" 
+                                    name="otherField" 
+                                    class="form-input" 
+                                    placeholder="Enter your field of study"
+                                    aria-describedby="otherField-error"
+                                >
+                            </div>
+                            <div class="error-message" id="otherField-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passingYear" class="form-label">
+                                Year of Passing/Expected
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-calendar input-icon" aria-hidden="true"></i>
+                                <select 
+                                    id="passingYear" 
+                                    name="passingYear" 
+                                    class="form-select" 
+                                    required
+                                    aria-describedby="passingYear-error"
+                                >
+                                    <option value="">Select year</option>
+                                    <!-- Years will be populated by JavaScript -->
+                                </select>
+                            </div>
+                            <div class="error-message" id="passingYear-error" role="alert" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Preferences -->
+                    <div class="form-step" id="preferencesInfo">
+                        <div class="step-header">
+                            <h2 class="step-title">
+                                <i class="fas fa-heart" aria-hidden="true"></i>
+                                Your Preferences
+                            </h2>
+                            <p class="step-description">Help us recommend the best exams for you</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="domainOfInterest" class="form-label">
+                                Domain of Interest
+                                <span class="required" aria-label="required">*</span>
+                            </label>
+                            <div class="input-group">
+                                <i class="fas fa-target input-icon" aria-hidden="true"></i>
+                                <select 
+                                    id="domainOfInterest" 
+                                    name="domainOfInterest" 
+                                    class="form-select" 
+                                    required
+                                    aria-describedby="domainOfInterest-error domainOfInterest-help"
+                                >
+                                    <option value="">Select your area of interest</option>
+                                    <option value="engineering">Engineering Services</option>
+                                    <option value="medical">Medical Services</option>
+                                    <option value="banking">Banking & Finance</option>
+                                    <option value="railway">Railway Services</option>
+                                    <option value="ssc">Staff Selection Commission (SSC)</option>
+                                    <option value="upsc">Union Public Service Commission (UPSC)</option>
+                                    <option value="defense">Defense Services</option>
+                                    <option value="teaching">Teaching & Education</option>
+                                    <option value="police">Police & Security</option>
+                                    <option value="judicial">Judicial Services</option>
+                                </select>
+                            </div>
+                            <div class="help-text" id="domainOfInterest-help">We'll prioritize exam notifications in this domain</div>
+                            <div class="error-message" id="domainOfInterest-error" role="alert" aria-live="polite"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Notification Preferences</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="emailNotifications" name="emailNotifications" class="checkbox-input" checked>
+                                    <span class="checkbox-custom"></span>
+                                    <span class="checkbox-text">
+                                        <strong>Email Notifications</strong>
+                                        <small>Get exam updates and deadlines via email</small>
+                                    </span>
+                                </label>
+                                
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="deadlineReminders" name="deadlineReminders" class="checkbox-input" checked>
+                                    <span class="checkbox-custom"></span>
+                                    <span class="checkbox-text">
+                                        <strong>Deadline Reminders</strong>
+                                        <small>Receive reminders before application deadlines</small>
+                                    </span>
+                                </label>
+                                
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="resultNotifications" name="resultNotifications" class="checkbox-input" checked>
+                                    <span class="checkbox-custom"></span>
+                                    <span class="checkbox-text">
+                                        <strong>Result Notifications</strong>
+                                        <small>Get notified when exam results are published</small>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notificationFrequency" class="form-label">Notification Frequency</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" id="immediate" name="notificationFrequency" value="immediate" class="radio-input" checked>
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">
+                                        <strong>Immediate</strong>
+                                        <small>Get notifications as soon as updates are available</small>
+                                    </span>
+                                </label>
+                                
+                                <label class="radio-label">
+                                    <input type="radio" id="daily" name="notificationFrequency" value="daily" class="radio-input">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">
+                                        <strong>Daily Digest</strong>
+                                        <small>Receive a summary of updates once per day</small>
+                                    </span>
+                                </label>
+                                
+                                <label class="radio-label">
+                                    <input type="radio" id="weekly" name="notificationFrequency" value="weekly" class="radio-input">
+                                    <span class="radio-custom"></span>
+                                    <span class="radio-text">
+                                        <strong>Weekly Summary</strong>
+                                        <small>Get a weekly roundup of all updates</small>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Completion -->
+                    <div class="form-step" id="completionInfo">
+                        <div class="step-header">
+                            <h2 class="step-title">
+                                <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                Profile Complete!
+                            </h2>
+                            <p class="step-description">Review your information and complete setup</p>
+                        </div>
+
+                        <div class="profile-summary" id="profileSummary">
+                            <!-- Profile summary will be populated by JavaScript -->
+                        </div>
+
+                        <div class="completion-benefits">
+                            <h3 class="benefits-title">What's Next?</h3>
+                            <div class="benefits-list">
+                                <div class="benefit-item">
+                                    <i class="fas fa-star" aria-hidden="true"></i>
+                                    <span>Get personalized exam recommendations</span>
+                                </div>
+                                <div class="benefit-item">
+                                    <i class="fas fa-bell" aria-hidden="true"></i>
+                                    <span>Receive timely deadline reminders</span>
+                                </div>
+                                <div class="benefit-item">
+                                    <i class="fas fa-chart-line" aria-hidden="true"></i>
+                                    <span>Track your exam application progress</span>
+                                </div>
+                                <div class="benefit-item">
+                                    <i class="fas fa-trophy" aria-hidden="true"></i>
+                                    <span>Get instant result notifications</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Navigation -->
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-secondary" id="prevButton" onclick="previousStep()" style="display: none;">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            Previous
+                        </button>
+                        
+                        <div class="nav-spacer"></div>
+                        
+                        <button type="button" class="btn btn-primary" id="nextButton" onclick="nextStep()">
+                            Next
+                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        
+                        <button type="submit" class="btn btn-primary" id="submitButton" style="display: none;">
+                            <span class="btn-text">Complete Profile</span>
+                            <i class="fas fa-spinner fa-spin btn-spinner" aria-hidden="true" style="display: none;"></i>
+                        </button>
+                    </div>
+
+                    <!-- General Error Message -->
+                    <div class="error-message" id="general-error" role="alert" aria-live="polite"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal" role="dialog" aria-labelledby="success-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="success-title" class="modal-title">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    Profile Setup Complete!
+                </h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">
+                    Congratulations! Your profile has been successfully set up. You can now access your personalized dashboard with exam recommendations tailored to your interests.
+                </p>
+                <div class="modal-actions">
+                    <a href="dashboard.html" class="btn btn-primary btn-full">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                        Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

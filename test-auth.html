@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Authentication System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        .test-button:hover {
+            background: #5a67d8;
+        }
+        .test-result {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Authentication System Test</h1>
+    
+    <div class="test-section">
+        <h2>Data Manager Test</h2>
+        <button class="test-button" onclick="testDataManager()">Test Data Manager</button>
+        <div id="dataManagerResult" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>User Registration Test</h2>
+        <button class="test-button" onclick="testUserRegistration()">Test User Registration</button>
+        <div id="registrationResult" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>User Login Test</h2>
+        <button class="test-button" onclick="testUserLogin()">Test User Login</button>
+        <div id="loginResult" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Admin User Test</h2>
+        <button class="test-button" onclick="createAdminUser()">Create Admin User</button>
+        <button class="test-button" onclick="testAdminLogin()">Test Admin Login</button>
+        <div id="adminResult" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Session Management Test</h2>
+        <button class="test-button" onclick="testSessionManagement()">Test Session Management</button>
+        <div id="sessionResult" class="test-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Current Status</h2>
+        <button class="test-button" onclick="checkCurrentStatus()">Check Current Status</button>
+        <button class="test-button" onclick="clearAllData()">Clear All Data</button>
+        <div id="statusResult" class="test-result"></div>
+    </div>
+
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    
+    <script>
+        let dataManager, authManager;
+        
+        // Initialize managers
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                dataManager = new DataManager();
+                authManager = new AuthenticationManager(dataManager);
+                showResult('statusResult', 'Managers initialized successfully', 'success');
+            } catch (error) {
+                showResult('statusResult', 'Failed to initialize managers: ' + error.message, 'error');
+            }
+        });
+        
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `test-result ${type}`;
+        }
+        
+        async function testDataManager() {
+            try {
+                // Test basic storage operations
+                const testData = { test: 'data', timestamp: new Date().toISOString() };
+                const saved = dataManager.setItem('test_key', testData);
+                const retrieved = dataManager.getItem('test_key');
+                
+                if (saved && retrieved && retrieved.test === 'data') {
+                    showResult('dataManagerResult', 'DataManager test passed!\nSaved and retrieved data successfully.', 'success');
+                } else {
+                    showResult('dataManagerResult', 'DataManager test failed!\nData save/retrieve operation failed.', 'error');
+                }
+            } catch (error) {
+                showResult('dataManagerResult', 'DataManager test error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testUserRegistration() {
+            try {
+                const userData = {
+                    email: 'test@example.com',
+                    password: 'TestPassword123',
+                    role: 'user'
+                };
+                
+                const result = await authManager.signup(userData);
+                
+                if (result.success) {
+                    showResult('registrationResult', 
+                        `Registration successful!\nUser ID: ${result.user.id}\nEmail: ${result.user.email}\nRole: ${result.user.role}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('registrationResult', 'Registration failed: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showResult('registrationResult', 'Registration test error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testUserLogin() {
+            try {
+                const result = await authManager.login('test@example.com', 'TestPassword123');
+                
+                if (result.success) {
+                    showResult('loginResult', 
+                        `Login successful!\nUser: ${result.user.email}\nRole: ${result.user.role}\nRedirect: ${result.redirectTo}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('loginResult', 'Login failed: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showResult('loginResult', 'Login test error: ' + error.message, 'error');
+            }
+        }
+        
+        async function createAdminUser() {
+            try {
+                const adminData = {
+                    email: 'admin@govexam.com',
+                    password: 'AdminPassword123',
+                    role: 'admin'
+                };
+                
+                const result = await authManager.signup(adminData);
+                
+                if (result.success) {
+                    showResult('adminResult', 
+                        `Admin user created!\nEmail: ${result.user.email}\nRole: ${result.user.role}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('adminResult', 'Admin creation failed: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showResult('adminResult', 'Admin creation error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testAdminLogin() {
+            try {
+                const result = await authManager.login('admin@govexam.com', 'AdminPassword123');
+                
+                if (result.success) {
+                    showResult('adminResult', 
+                        `Admin login successful!\nUser: ${result.user.email}\nRole: ${result.user.role}\nRedirect: ${result.redirectTo}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('adminResult', 'Admin login failed: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showResult('adminResult', 'Admin login error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testSessionManagement() {
+            try {
+                // Test getting current user
+                const currentUser = authManager.getCurrentUser();
+                const isAuthenticated = authManager.isAuthenticated();
+                const hasAdminRole = authManager.hasAdminRole();
+                
+                let message = `Authentication Status: ${isAuthenticated}\n`;
+                message += `Has Admin Role: ${hasAdminRole}\n`;
+                
+                if (currentUser) {
+                    message += `Current User: ${currentUser.email}\n`;
+                    message += `Role: ${currentUser.role}\n`;
+                    message += `Profile Complete: ${currentUser.isProfileComplete}`;
+                } else {
+                    message += 'No current user session';
+                }
+                
+                showResult('sessionResult', message, 'info');
+            } catch (error) {
+                showResult('sessionResult', 'Session test error: ' + error.message, 'error');
+            }
+        }
+        
+        function checkCurrentStatus() {
+            try {
+                const users = dataManager.getAllUsers();
+                const exams = dataManager.getAllExams();
+                const session = dataManager.getCurrentSession();
+                
+                let message = `Total Users: ${users.length}\n`;
+                message += `Total Exams: ${exams.length}\n`;
+                message += `Active Session: ${session ? 'Yes' : 'No'}\n\n`;
+                
+                if (users.length > 0) {
+                    message += 'Users:\n';
+                    users.forEach(user => {
+                        message += `- ${user.email} (${user.role})\n`;
+                    });
+                }
+                
+                showResult('statusResult', message, 'info');
+            } catch (error) {
+                showResult('statusResult', 'Status check error: ' + error.message, 'error');
+            }
+        }
+        
+        function clearAllData() {
+            try {
+                const cleared = dataManager.clearAllData();
+                if (cleared) {
+                    showResult('statusResult', 'All data cleared successfully!', 'success');
+                } else {
+                    showResult('statusResult', 'Failed to clear data', 'error');
+                }
+            } catch (error) {
+                showResult('statusResult', 'Clear data error: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

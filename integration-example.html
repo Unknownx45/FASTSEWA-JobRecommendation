@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Models Integration Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .example {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .output {
+            background-color: #000;
+            color: #00ff00;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 User and Exam Models Integration Example</h1>
+        
+        <div class="example">
+            <h3>📝 How to Use the New Models</h3>
+            <p>The new User and Exam model classes provide enhanced validation, serialization, and integrity checking capabilities.</p>
+            
+            <button onclick="demonstrateUserModel()">Demo User Model</button>
+            <button onclick="demonstrateExamModel()">Demo Exam Model</button>
+            <button onclick="demonstrateIntegration()">Demo DataManager Integration</button>
+            <button onclick="clearOutput()">Clear Output</button>
+        </div>
+
+        <div class="example">
+            <h3>📊 Output</h3>
+            <div id="output" class="output">Click a demo button to see examples...</div>
+        </div>
+
+        <div class="example">
+            <h3>🔧 Integration Notes</h3>
+            <ul>
+                <li><strong>User Model:</strong> Provides comprehensive validation for email, password, profile data, and age verification</li>
+                <li><strong>Exam Model:</strong> Handles exam data validation, date logic checking, and status management</li>
+                <li><strong>Data Integrity:</strong> Detects and repairs corrupted data in Local Storage</li>
+                <li><strong>Serialization:</strong> Safe JSON serialization/deserialization with error handling</li>
+                <li><strong>Validation:</strong> Multi-level validation with detailed error reporting</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Include the models -->
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+
+    <script>
+        function log(message) {
+            const output = document.getElementById('output');
+            output.textContent += message + '\n';
+        }
+
+        function clearOutput() {
+            document.getElementById('output').textContent = '';
+        }
+
+        function demonstrateUserModel() {
+            clearOutput();
+            log('👤 User Model Demonstration\n');
+
+            try {
+                // Create a new user with validation
+                log('1. Creating a new user...');
+                const user = new User({
+                    email: 'john.doe@example.com',
+                    password: 'securepass123',
+                    role: 'user',
+                    profile: {
+                        fullName: 'John Doe',
+                        dateOfBirth: '1990-05-15',
+                        educationDetails: 'Bachelor of Computer Science',
+                        caste: 'General',
+                        domainOfInterest: 'Software Development'
+                    }
+                });
+
+                log('✅ User created successfully');
+                log(`📧 Email: ${user.email}`);
+                log(`👤 Name: ${user.profile.fullName}`);
+
+                // Validate the user
+                log('\n2. Validating user data...');
+                const validation = user.validate();
+                log(`🔍 Validation result: ${validation.isValid ? 'PASSED' : 'FAILED'}`);
+                
+                if (!validation.isValid) {
+                    log(`❌ Validation errors: ${validation.errors.join(', ')}`);
+                }
+
+                // Check profile completeness
+                log('\n3. Checking profile completeness...');
+                const isComplete = user.checkProfileCompleteness();
+                log(`📋 Profile complete: ${isComplete ? 'YES' : 'NO'}`);
+
+                // Test serialization
+                log('\n4. Testing serialization...');
+                const serialized = user.serialize();
+                log(`💾 Serialized length: ${serialized.length} characters`);
+
+                const deserialized = User.deserialize(serialized);
+                log(`📤 Deserialization: ${deserialized.email === user.email ? 'SUCCESS' : 'FAILED'}`);
+
+                // Test integrity check
+                log('\n5. Checking data integrity...');
+                const integrity = user.checkIntegrity();
+                log(`🔒 Integrity check: ${integrity.isValid ? 'PASSED' : 'FAILED'}`);
+
+                log('\n✅ User model demonstration completed successfully!');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function demonstrateExamModel() {
+            clearOutput();
+            log('📋 Exam Model Demonstration\n');
+
+            try {
+                // Create a new exam
+                log('1. Creating a new exam...');
+                const exam = new Exam({
+                    title: 'UPSC Civil Services Examination 2024',
+                    description: 'The Union Public Service Commission conducts this examination for recruitment to various Central Services.',
+                    domain: 'Civil Services',
+                    applicationFee: 100,
+                    applicationDeadline: '2024-06-15',
+                    examDate: '2024-08-20',
+                    resultDate: '2024-10-15',
+                    eligibilityCriteria: [
+                        'Graduate degree from recognized university',
+                        'Age between 21-32 years',
+                        'Indian citizenship required'
+                    ],
+                    createdBy: 'admin'
+                });
+
+                log('✅ Exam created successfully');
+                log(`📋 Title: ${exam.title}`);
+                log(`🏢 Domain: ${exam.domain}`);
+                log(`💰 Application Fee: ₹${exam.applicationFee}`);
+
+                // Validate the exam
+                log('\n2. Validating exam data...');
+                const validation = exam.validate();
+                log(`🔍 Validation result: ${validation.isValid ? 'PASSED' : 'FAILED'}`);
+                
+                if (!validation.isValid) {
+                    log(`❌ Validation errors: ${validation.errors.join(', ')}`);
+                }
+
+                // Check exam status
+                log('\n3. Checking exam status...');
+                log(`📊 Status: ${exam.getStatus()}`);
+                log(`🔮 Is Upcoming: ${exam.isUpcoming()}`);
+                log(`📝 Applications Open: ${exam.isApplicationOpen()}`);
+                log(`📊 Has Results: ${exam.hasResults()}`);
+
+                // Test serialization
+                log('\n4. Testing serialization...');
+                const serialized = exam.serialize();
+                log(`💾 Serialized length: ${serialized.length} characters`);
+
+                const deserialized = Exam.deserialize(serialized);
+                log(`📤 Deserialization: ${deserialized.title === exam.title ? 'SUCCESS' : 'FAILED'}`);
+
+                // Test integrity check
+                log('\n5. Checking data integrity...');
+                const integrity = exam.checkIntegrity();
+                log(`🔒 Integrity check: ${integrity.isValid ? 'PASSED' : 'FAILED'}`);
+
+                log('\n✅ Exam model demonstration completed successfully!');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function demonstrateIntegration() {
+            clearOutput();
+            log('🔗 DataManager Integration Demonstration\n');
+
+            try {
+                // Initialize DataManager
+                log('1. Initializing DataManager...');
+                const dataManager = new DataManager();
+                log('✅ DataManager initialized');
+
+                // Create and save a user using the new model
+                log('\n2. Creating user with new User model...');
+                const user = new User({
+                    email: 'integration@example.com',
+                    password: 'testpass123',
+                    role: 'user',
+                    profile: {
+                        fullName: 'Integration Test User',
+                        dateOfBirth: '1985-03-20',
+                        educationDetails: 'Master of Business Administration',
+                        caste: 'OBC',
+                        domainOfInterest: 'Banking'
+                    }
+                });
+
+                // Validate before saving
+                const userValidation = user.validate();
+                if (!userValidation.isValid) {
+                    throw new Error(`User validation failed: ${userValidation.errors.join(', ')}`);
+                }
+
+                log('✅ User model validation passed');
+
+                // Save using DataManager (convert to plain object)
+                log('\n3. Saving user via DataManager...');
+                const userData = JSON.parse(user.serialize());
+                const savedUser = dataManager.saveUser(userData);
+                log(`✅ User saved with ID: ${savedUser.id}`);
+
+                // Create and save an exam using the new model
+                log('\n4. Creating exam with new Exam model...');
+                const exam = new Exam({
+                    title: 'Integration Test Exam',
+                    description: 'This exam is created to test the integration between Exam model and DataManager',
+                    domain: 'Banking',
+                    applicationFee: 200,
+                    applicationDeadline: '2024-07-01',
+                    examDate: '2024-09-15',
+                    resultDate: '2024-11-01',
+                    eligibilityCriteria: [
+                        'Graduate degree required',
+                        'Age between 20-30 years'
+                    ],
+                    createdBy: 'admin'
+                });
+
+                // Validate before saving
+                const examValidation = exam.validate();
+                if (!examValidation.isValid) {
+                    throw new Error(`Exam validation failed: ${examValidation.errors.join(', ')}`);
+                }
+
+                log('✅ Exam model validation passed');
+
+                // Save using DataManager
+                log('\n5. Saving exam via DataManager...');
+                const examData = JSON.parse(exam.serialize());
+                const savedExam = dataManager.saveExam(examData);
+                log(`✅ Exam saved with ID: ${savedExam.id}`);
+
+                // Test data integrity
+                log('\n6. Testing data integrity...');
+                const integrityResult = DataIntegrityChecker.checkAllData(dataManager);
+                log(`🔍 Data integrity: ${integrityResult.isValid ? 'VALID' : 'CORRUPTED'}`);
+                log(`📊 Errors found: ${integrityResult.errors.length}`);
+                log(`🗑️ Corrupted items: ${integrityResult.corruptedItems.length}`);
+
+                // Retrieve and validate data
+                log('\n7. Retrieving and validating saved data...');
+                const retrievedUser = dataManager.getUser(savedUser.id);
+                const retrievedExam = dataManager.getExam(savedExam.id);
+
+                if (retrievedUser && retrievedExam) {
+                    log('✅ Data retrieval successful');
+                    log(`👤 Retrieved user: ${retrievedUser.email}`);
+                    log(`📋 Retrieved exam: ${retrievedExam.title}`);
+                } else {
+                    log('❌ Data retrieval failed');
+                }
+
+                log('\n🎉 Integration demonstration completed successfully!');
+                log('\n📝 Summary:');
+                log('• User and Exam models provide enhanced validation');
+                log('• Models integrate seamlessly with existing DataManager');
+                log('• Data integrity checking works across all stored data');
+                log('• Serialization/deserialization maintains data consistency');
+
+            } catch (error) {
+                log(`❌ Integration error: ${error.message}`);
+            }
+        }
+    </script>
+</body>
+</html>

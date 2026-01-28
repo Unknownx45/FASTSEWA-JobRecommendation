@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test - Government Exam Information</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Dashboard Test Page</h1>
+        <p>This page tests the dashboard functionality with sample data.</p>
+        
+        <div class="test-controls">
+            <button onclick="setupTestData()" class="btn btn-primary">Setup Test Data</button>
+            <button onclick="testLogin()" class="btn btn-secondary">Test Login</button>
+            <button onclick="openDashboard()" class="btn btn-success">Open Dashboard</button>
+            <button onclick="clearData()" class="btn btn-error">Clear All Data</button>
+        </div>
+        
+        <div id="testResults" class="test-results"></div>
+    </div>
+
+    <script src="js/data-manager.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function setupTestData() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                
+                // Create test user
+                const testUser = {
+                    email: 'test@example.com',
+                    password: 'password123',
+                    role: 'user',
+                    profile: {
+                        fullName: 'Test User',
+                        dateOfBirth: '1995-01-15',
+                        educationDetails: 'Bachelor of Engineering',
+                        caste: 'General',
+                        domainOfInterest: 'engineering'
+                    },
+                    isProfileComplete: true
+                };
+                
+                // Register test user
+                const result = authManager.register(testUser.email, testUser.password, testUser.role);
+                if (result.success) {
+                    // Update profile
+                    dataManager.updateUserProfile(result.user.id, testUser.profile);
+                    showResult('Test user created successfully!', 'success');
+                } else {
+                    showResult('Failed to create test user: ' + result.message, 'error');
+                }
+                
+            } catch (error) {
+                showResult('Error setting up test data: ' + error.message, 'error');
+            }
+        }
+        
+        function testLogin() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                
+                const result = authManager.login('test@example.com', 'password123');
+                if (result.success) {
+                    showResult('Login successful!', 'success');
+                } else {
+                    showResult('Login failed: ' + result.message, 'error');
+                }
+                
+            } catch (error) {
+                showResult('Error during login: ' + error.message, 'error');
+            }
+        }
+        
+        function openDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+        
+        function clearData() {
+            try {
+                const dataManager = new DataManager();
+                dataManager.clearAllData();
+                showResult('All data cleared!', 'success');
+            } catch (error) {
+                showResult('Error clearing data: ' + error.message, 'error');
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultsDiv = document.getElementById('testResults');
+            const resultElement = document.createElement('div');
+            resultElement.className = `test-result test-${type}`;
+            resultElement.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i>
+                <span>${message}</span>
+                <small>${new Date().toLocaleTimeString()}</small>
+            `;
+            resultsDiv.appendChild(resultElement);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (resultElement.parentElement) {
+                    resultElement.remove();
+                }
+            }, 5000);
+        }
+    </script>
+    
+    <style>
+        .test-controls {
+            margin: 2rem 0;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .test-results {
+            margin-top: 2rem;
+        }
+        
+        .test-result {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.5rem;
+            border: 1px solid;
+        }
+        
+        .test-success {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .test-error {
+            background: rgba(220, 53, 69, 0.1);
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .test-result small {
+            margin-left: auto;
+            opacity: 0.7;
+        }
+    </style>
+</body>
+</html>

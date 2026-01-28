@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Government Exam Information Website - Get latest updates on government exams, results, and application details. Not an official government portal.">
+    <meta name="keywords" content="government exams, exam results, application deadlines, exam notifications">
+    <meta name="author" content="Government Exam Info">
+    <title>Government Exam Information - Latest Updates & Results</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Header -->
+    <header class="header" role="banner">
+        <nav class="navbar" role="navigation" aria-label="Main navigation">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <a href="index.html" class="brand-link" aria-label="Government Exam Info Home">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <span>GovExam Info</span>
+                    </a>
+                </div>
+                
+                <div class="nav-menu" id="navMenu">
+                    <ul class="nav-list" role="menubar">
+                        <li class="nav-item" role="none">
+                            <a href="#upcoming-exams" class="nav-link" role="menuitem">Upcoming Exams</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a href="#recent-results" class="nav-link" role="menuitem">Results</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a href="login.html" class="nav-link" role="menuitem">Login</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a href="signup.html" class="nav-link nav-link-primary" role="menuitem">Sign Up</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content" role="main">
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 id="hero-title" class="hero-title">
+                        Stay Updated with Government Exam Information
+                    </h1>
+                    <p class="hero-description">
+                        Get the latest updates on government exams, results, and application deadlines. 
+                        Personalized recommendations for lazy learners who want easy access to exam information.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="signup.html" class="btn btn-primary" role="button">
+                            Get Started <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="#upcoming-exams" class="btn btn-secondary" role="button">
+                            Browse Exams
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <i class="fas fa-book-open" aria-hidden="true"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Disclaimer -->
+        <section class="disclaimer" aria-labelledby="disclaimer-title">
+            <div class="container">
+                <div class="disclaimer-content">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <div class="disclaimer-text">
+                        <h2 id="disclaimer-title" class="disclaimer-title">Important Notice</h2>
+                        <p>This is <strong>NOT an official government portal</strong>. This website provides information about government exams for educational purposes only. Please verify all information from official government sources.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Exams Section -->
+        <section class="upcoming-exams" id="upcoming-exams" aria-labelledby="upcoming-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="upcoming-title" class="section-title">Upcoming Government Exams</h2>
+                    <p class="section-description">Stay informed about upcoming examination opportunities</p>
+                </div>
+                
+                <!-- Search and Filter Controls -->
+                <div class="exam-controls">
+                    <div class="search-container">
+                        <input type="text" id="examSearch" class="search-input" placeholder="Search exams by name, domain, or keywords..." aria-label="Search exams">
+                        <button id="searchButton" class="search-button" aria-label="Search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="filter-container">
+                        <button class="filter-btn active" data-filter="all">All Exams</button>
+                        <button class="filter-btn" data-filter="urgent">Urgent (7 days)</button>
+                        <button class="filter-btn" data-filter="soon">Soon (30 days)</button>
+                        <button class="filter-btn" data-filter="open">Applications Open</button>
+                    </div>
+                </div>
+                
+                <div class="exam-grid" id="upcomingExams" role="list">
+                    <!-- Exam cards will be populated by JavaScript -->
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <p>Loading upcoming exams...</p>
+                    </div>
+                </div>
+                
+                <div class="section-footer">
+                    <a href="signup.html" class="btn btn-primary">
+                        Sign Up for Personalized Updates
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Results Section -->
+        <section class="recent-results" id="recent-results" aria-labelledby="results-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="results-title" class="section-title">Recent Exam Results</h2>
+                    <p class="section-description">Check the latest examination results</p>
+                </div>
+                
+                <div class="results-grid" id="recentResults" role="list">
+                    <!-- Result cards will be populated by JavaScript -->
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <p>Loading recent results...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Stats Section -->
+        <section class="quick-stats" aria-labelledby="stats-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="stats-title" class="section-title">Exam Statistics</h2>
+                    <p class="section-description">Current exam information at a glance</p>
+                </div>
+                
+                <div id="quickStats">
+                    <!-- Quick stats will be populated by JavaScript -->
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <p>Loading statistics...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Exams Section -->
+        <section class="featured-exams" aria-labelledby="featured-title">
+            <div class="container">
+                <div id="featuredExams">
+                    <!-- Featured exams will be populated by JavaScript -->
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        <p>Loading featured exams...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" aria-labelledby="features-title">
+            <div class="container">
+                <div class="section-header">
+                    <h2 id="features-title" class="section-title">Why Choose Our Platform?</h2>
+                    <p class="section-description">Designed for lazy learners who want convenient access to exam information</p>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="feature-title">Personalized Notifications</h3>
+                        <p class="feature-description">Get exam updates based on your interests and domain preferences</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-filter" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="feature-title">Smart Filtering</h3>
+                        <p class="feature-description">Filter exams by category, eligibility, and application deadlines</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="feature-title">Mobile Friendly</h3>
+                        <p class="feature-description">Access exam information on any device, anywhere, anytime</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-brand">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <span>GovExam Info</span>
+                    </div>
+                    <p class="footer-description">
+                        Your trusted source for government exam information and updates.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#upcoming-exams">Upcoming Exams</a></li>
+                        <li><a href="#recent-results">Results</a></li>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="signup.html">Sign Up</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 class="footer-title">Contact</h3>
+                    <ul class="footer-links">
+                        <li><a href="mailto:info@govexaminfo.com">info@govexaminfo.com</a></li>
+                        <li><a href="tel:+911234567890">+91 12345 67890</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 GovExam Info. All rights reserved. This is not an official government website.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/error-handler.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/landing-page.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Initialize landing page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                const landingPageController = new LandingPageController(dataManager);
+                
+                // Store globally for access from onclick handlers
+                window.GovExamApp = {
+                    dataManager: dataManager,
+                    authManager: authManager,
+                    landingPageController: landingPageController,
+                    ui: {
+                        showNotification: function(message, type = 'info') {
+                            // Simple notification system
+                            const notification = document.createElement('div');
+                            notification.className = `notification notification-${type}`;
+                            notification.innerHTML = `
+                                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                                <span>${message}</span>
+                                <button onclick="this.parentElement.remove()" aria-label="Close notification">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            `;
+                            
+                            document.body.appendChild(notification);
+                            
+                            // Auto-remove after 5 seconds
+                            setTimeout(() => {
+                                if (notification.parentElement) {
+                                    notification.remove();
+                                }
+                            }, 5000);
+                        }
+                    }
+                };
+                
+                // Set up router with auth manager
+                if (window.GovExamApp.router) {
+                    window.GovExamApp.router.setAuthManager(authManager);
+                }
+                
+            } catch (error) {
+                console.error('Failed to initialize landing page:', error);
+                
+                // Show error message in exam grid
+                const upcomingExams = document.getElementById('upcomingExams');
+                if (upcomingExams) {
+                    upcomingExams.innerHTML = `
+                        <div class="error-state">
+                            <div class="error-icon">
+                                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            </div>
+                            <p class="error-message">Failed to load exam information. Please refresh the page.</p>
+                            <button class="btn btn-primary btn-sm" onclick="location.reload()">
+                                Refresh Page
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

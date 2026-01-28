@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Layer Checkpoint Test</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #1e1e1e;
+            color: #ffffff;
+        }
+        .container {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-output {
+            background-color: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            font-family: inherit;
+        }
+        .button:hover {
+            background-color: #45a049;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .status.error {
+            background-color: #f44336;
+            color: white;
+        }
+        .status.info {
+            background-color: #2196F3;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Data Layer Checkpoint Test</h1>
+        
+        <div class="status info">
+            Task 4: Checkpoint - Ensure data layer functionality
+        </div>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <button class="button" onclick="runTests()">🧪 Run Checkpoint Tests</button>
+            <button class="button" onclick="clearOutput()">🗑️ Clear Output</button>
+            <button class="button" onclick="showInfo()">ℹ️ Show Info</button>
+        </div>
+        
+        <div id="testOutput" class="test-output">Click "Run Checkpoint Tests" to start testing the data layer...</div>
+        
+        <div id="status" class="status info" style="display: none;">
+            Ready to test...
+        </div>
+    </div>
+
+    <!-- Load the required JavaScript files -->
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="test-checkpoint.js"></script>
+
+    <script>
+        let testOutput = '';
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+
+        function captureConsoleOutput() {
+            testOutput = '';
+            console.log = function(...args) {
+                testOutput += args.join(' ') + '\n';
+                originalConsoleLog.apply(console, args);
+            };
+            console.error = function(...args) {
+                testOutput += args.join(' ') + '\n';
+                originalConsoleError.apply(console, args);
+            };
+        }
+
+        function restoreConsoleOutput() {
+            console.log = originalConsoleLog;
+            console.error = originalConsoleError;
+        }
+
+        function displayOutput(output) {
+            document.getElementById('testOutput').textContent = output;
+        }
+
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+        }
+
+        function runTests() {
+            updateStatus('Running checkpoint tests...', 'info');
+            
+            try {
+                captureConsoleOutput();
+                
+                // Check if required classes are available
+                if (typeof DataManager === 'undefined') {
+                    throw new Error('DataManager class not loaded');
+                }
+                if (typeof User === 'undefined') {
+                    throw new Error('User class not loaded');
+                }
+                if (typeof Exam === 'undefined') {
+                    throw new Error('Exam class not loaded');
+                }
+                if (typeof runCheckpointTests === 'undefined') {
+                    throw new Error('Checkpoint test function not loaded');
+                }
+                
+                // Run the checkpoint tests
+                const success = runCheckpointTests();
+                
+                restoreConsoleOutput();
+                displayOutput(testOutput);
+                
+                if (success) {
+                    updateStatus('✅ All tests passed! Data layer is functioning correctly.', 'success');
+                } else {
+                    updateStatus('❌ Some tests failed. Check output for details.', 'error');
+                }
+                
+            } catch (error) {
+                restoreConsoleOutput();
+                const errorOutput = `❌ Test execution failed: ${error.message}\n\nStack trace:\n${error.stack}`;
+                displayOutput(errorOutput);
+                updateStatus('❌ Test execution failed', 'error');
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('testOutput').textContent = 'Output cleared. Click "Run Checkpoint Tests" to start testing...';
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function showInfo() {
+            const info = `
+📋 Data Layer Checkpoint Test Information
+
+This test validates the following components:
+
+🔧 DataManager Class:
+  • Local Storage CRUD operations
+  • User management (save, retrieve, update, delete)
+  • Exam management (save, retrieve, filter)
+  • Session management
+  • Data validation
+  • Error handling
+
+👤 User Model:
+  • User data validation
+  • Profile completeness checking
+  • Email and password validation
+  • Age validation (16-65 years)
+  • Data serialization/deserialization
+  • Data integrity checking
+
+📋 Exam Model:
+  • Exam data validation
+  • Date logic validation
+  • Status checking (upcoming, completed, results)
+  • Application deadline management
+  • Data serialization/deserialization
+  • Data integrity checking
+
+🔍 Data Integrity Checker:
+  • Corruption detection
+  • Data repair capabilities
+  • Comprehensive integrity validation
+
+✅ Success Criteria:
+All tests must pass for the checkpoint to be considered complete.
+This ensures the data layer is ready for authentication and UI components.
+            `;
+            displayOutput(info);
+            updateStatus('ℹ️ Information displayed', 'info');
+        }
+
+        // Auto-run tests when page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                showInfo();
+                setTimeout(runTests, 2000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

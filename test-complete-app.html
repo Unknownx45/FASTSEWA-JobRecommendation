@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete App Test - Government Exam Information</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Complete Application Test</h1>
+        <p>Test the complete Government Exam Information Website functionality.</p>
+        
+        <div class="test-sections">
+            <div class="test-section">
+                <h2>📊 System Status</h2>
+                <div id="systemStatus" class="status-grid">
+                    <!-- System status will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>🔧 Quick Actions</h2>
+                <div class="action-grid">
+                    <button onclick="setupTestData()" class="btn btn-primary">
+                        <i class="fas fa-database"></i>
+                        Setup Test Data
+                    </button>
+                    <button onclick="createTestUser()" class="btn btn-secondary">
+                        <i class="fas fa-user-plus"></i>
+                        Create Test User
+                    </button>
+                    <button onclick="createAdminUser()" class="btn btn-warning">
+                        <i class="fas fa-user-shield"></i>
+                        Create Admin User
+                    </button>
+                    <button onclick="clearAllData()" class="btn btn-error">
+                        <i class="fas fa-trash"></i>
+                        Clear All Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>🌐 Navigation Test</h2>
+                <div class="nav-grid">
+                    <a href="index.html" class="btn btn-outline">
+                        <i class="fas fa-home"></i>
+                        Landing Page
+                    </a>
+                    <a href="login.html" class="btn btn-outline">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login Page
+                    </a>
+                    <a href="signup.html" class="btn btn-outline">
+                        <i class="fas fa-user-plus"></i>
+                        Signup Page
+                    </a>
+                    <a href="dashboard.html" class="btn btn-outline">
+                        <i class="fas fa-tachometer-alt"></i>
+                        User Dashboard
+                    </a>
+                    <a href="admin.html" class="btn btn-outline">
+                        <i class="fas fa-shield-alt"></i>
+                        Admin Dashboard
+                    </a>
+                    <a href="profile-setup.html" class="btn btn-outline">
+                        <i class="fas fa-user-edit"></i>
+                        Profile Setup
+                    </a>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>🧪 Feature Tests</h2>
+                <div class="feature-tests">
+                    <button onclick="testAuthentication()" class="btn btn-info">
+                        Test Authentication
+                    </button>
+                    <button onclick="testDataManager()" class="btn btn-info">
+                        Test Data Management
+                    </button>
+                    <button onclick="testValidation()" class="btn btn-info">
+                        Test Form Validation
+                    </button>
+                    <button onclick="testErrorHandling()" class="btn btn-info">
+                        Test Error Handling
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-results" id="testResults">
+            <!-- Test results will appear here -->
+        </div>
+    </div>
+
+    <script src="js/data-manager.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/error-handler.js"></script>
+    <script src="js/router.js"></script>
+    <script>
+        // Initialize test environment
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                const validationManager = new ValidationManager();
+                
+                window.GovExamApp = {
+                    dataManager: dataManager,
+                    authManager: authManager,
+                    validationManager: validationManager,
+                    ui: {
+                        showNotification: function(message, type = 'info') {
+                            showResult(message, type);
+                        }
+                    }
+                };
+                
+                updateSystemStatus();
+                
+            } catch (error) {
+                showResult('Failed to initialize test environment: ' + error.message, 'error');
+            }
+        });
+
+        function updateSystemStatus() {
+            const statusContainer = document.getElementById('systemStatus');
+            const dataManager = window.GovExamApp?.dataManager;
+            
+            if (!dataManager) {
+                statusContainer.innerHTML = '<p class="error">DataManager not available</p>';
+                return;
+            }
+
+            try {
+                const users = dataManager.getAllUsers();
+                const exams = dataManager.getAllExams();
+                const stats = dataManager.getSystemStats();
+                
+                statusContainer.innerHTML = `
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-number">${users.length}</div>
+                            <div class="status-label">Total Users</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-number">${exams.length}</div>
+                            <div class="status-label">Total Exams</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-number">${getStorageUsage()}</div>
+                            <div class="status-label">Storage Used</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="status-content">
+                            <div class="status-number">✓</div>
+                            <div class="status-label">System Ready</div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                statusContainer.innerHTML = `<p class="error">Error loading system status: ${error.message}</p>`;
+            }
+        }
+
+        function setupTestData() {
+            try {
+                const dataManager = window.GovExamApp.dataManager;
+                
+                // Data is already initialized with default exams
+                showResult('✅ Test data setup complete! Default exams are available.', 'success');
+                updateSystemStatus();
+                
+            } catch (error) {
+                showResult('❌ Failed to setup test data: ' + error.message, 'error');
+            }
+        }
+
+        function createTestUser() {
+            try {
+                const authManager = window.GovExamApp.authManager;
+                
+                const result = authManager.register('test@example.com', 'password123', 'user');
+                if (result.success) {
+                    // Update profile
+                    const dataManager = window.GovExamApp.dataManager;
+                    dataManager.updateUserProfile(result.user.id, {
+                        fullName: 'Test User',
+                        dateOfBirth: '1995-01-15',
+                        educationDetails: 'Bachelor of Engineering',
+                        caste: 'General',
+                        domainOfInterest: 'engineering'
+                    });
+                    
+                    showResult('✅ Test user created! Email: test@example.com, Password: password123', 'success');
+                    updateSystemStatus();
+                } else {
+                    showResult('❌ Failed to create test user: ' + result.message, 'error');
+                }
+                
+            } catch (error) {
+                showResult('❌ Error creating test user: ' + error.message, 'error');
+            }
+        }
+
+        function createAdminUser() {
+            try {
+                const authManager = window.GovExamApp.authManager;
+                
+                const result = authManager.register('admin@example.com', 'admin123', 'admin');
+                if (result.success) {
+                    // Update profile
+                    const dataManager = window.GovExamApp.dataManager;
+                    dataManager.updateUserProfile(result.user.id, {
+                        fullName: 'Admin User',
+                        dateOfBirth: '1990-01-01',
+                        educationDetails: 'Master of Administration',
+                        caste: 'General',
+                        domainOfInterest: 'upsc'
+                    });
+                    
+                    showResult('✅ Admin user created! Email: admin@example.com, Password: admin123', 'success');
+                    updateSystemStatus();
+                } else {
+                    showResult('❌ Failed to create admin user: ' + result.message, 'error');
+                }
+                
+            } catch (error) {
+                showResult('❌ Error creating admin user: ' + error.message, 'error');
+            }
+        }
+
+        function clearAllData() {
+            if (!confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const dataManager = window.GovExamApp.dataManager;
+                dataManager.clearAllData();
+                
+                showResult('✅ All data cleared successfully!', 'success');
+                updateSystemStatus();
+                
+            } catch (error) {
+                showResult('❌ Error clearing data: ' + error.message, 'error');
+            }
+        }
+
+        function testAuthentication() {
+            try {
+                const authManager = window.GovExamApp.authManager;
+                
+                // Test registration
+                const regResult = authManager.register('testauth@example.com', 'testpass123', 'user');
+                if (!regResult.success) {
+                    throw new Error('Registration failed: ' + regResult.message);
+                }
+                
+                // Test login
+                const loginResult = authManager.login('testauth@example.com', 'testpass123');
+                if (!loginResult.success) {
+                    throw new Error('Login failed: ' + loginResult.message);
+                }
+                
+                // Test current user
+                const currentUser = authManager.getCurrentUser();
+                if (!currentUser) {
+                    throw new Error('Failed to get current user');
+                }
+                
+                // Test logout
+                authManager.logout();
+                
+                showResult('✅ Authentication test passed! Registration, login, and logout work correctly.', 'success');
+                
+            } catch (error) {
+                showResult('❌ Authentication test failed: ' + error.message, 'error');
+            }
+        }
+
+        function testDataManager() {
+            try {
+                const dataManager = window.GovExamApp.dataManager;
+                
+                // Test exam operations
+                const exams = dataManager.getAllExams();
+                if (exams.length === 0) {
+                    throw new Error('No exams found');
+                }
+                
+                // Test domain filtering
+                const engineeringExams = dataManager.getExamsByDomain('engineering');
+                
+                // Test upcoming exams
+                const upcomingExams = dataManager.getUpcomingExams(5);
+                
+                // Test recent results
+                const recentResults = dataManager.getRecentResults(5);
+                
+                showResult(`✅ Data Manager test passed! Found ${exams.length} exams, ${engineeringExams.length} engineering exams, ${upcomingExams.length} upcoming exams.`, 'success');
+                
+            } catch (error) {
+                showResult('❌ Data Manager test failed: ' + error.message, 'error');
+            }
+        }
+
+        function testValidation() {
+            try {
+                const validationManager = window.GovExamApp.validationManager;
+                
+                // Test email validation
+                if (!validationManager.isValidEmail('test@example.com')) {
+                    throw new Error('Email validation failed');
+                }
+                
+                if (validationManager.isValidEmail('invalid-email')) {
+                    throw new Error('Email validation should have failed');
+                }
+                
+                // Test password validation
+                const passwordResult = validationManager.validatePassword('password123');
+                if (!passwordResult.isValid) {
+                    throw new Error('Password validation failed');
+                }
+                
+                // Test date validation
+                if (!validationManager.isValidDate('1995-01-15')) {
+                    throw new Error('Date validation failed');
+                }
+                
+                // Test age validation
+                if (!validationManager.isValidAge('1995-01-15')) {
+                    throw new Error('Age validation failed');
+                }
+                
+                showResult('✅ Validation test passed! Email, password, date, and age validation work correctly.', 'success');
+                
+            } catch (error) {
+                showResult('❌ Validation test failed: ' + error.message, 'error');
+            }
+        }
+
+        function testErrorHandling() {
+            try {
+                const errorHandler = window.GovExamApp.errorHandler;
+                
+                if (!errorHandler) {
+                    throw new Error('Error handler not available');
+                }
+                
+                // Test error logging
+                errorHandler.logError({
+                    type: 'test',
+                    message: 'Test error message',
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Test storage availability
+                const storageAvailable = errorHandler.isStorageAvailable();
+                
+                // Test notification
+                errorHandler.showNotification('Test notification', 'info');
+                
+                showResult(`✅ Error Handling test passed! Error logging works, storage available: ${storageAvailable}.`, 'success');
+                
+            } catch (error) {
+                showResult('❌ Error Handling test failed: ' + error.message, 'error');
+            }
+        }
+
+        function getStorageUsage() {
+            try {
+                let totalSize = 0;
+                for (let key in localStorage) {
+                    if (key.startsWith('govexam_')) {
+                        totalSize += localStorage[key].length;
+                    }
+                }
+                return (totalSize / 1024).toFixed(1) + ' KB';
+            } catch (error) {
+                return 'Unknown';
+            }
+        }
+
+        function showResult(message, type) {
+            const resultsDiv = document.getElementById('testResults');
+            const resultElement = document.createElement('div');
+            resultElement.className = `test-result test-${type}`;
+            resultElement.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <small>${new Date().toLocaleTimeString()}</small>
+            `;
+            resultsDiv.appendChild(resultElement);
+            
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (resultElement.parentElement) {
+                    resultElement.remove();
+                }
+            }, 10000);
+        }
+    </script>
+    
+    <style>
+        .test-sections {
+            display: grid;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .test-section h2 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .status-grid, .action-grid, .nav-grid, .feature-tests {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .status-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        .action-grid, .nav-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        .feature-tests {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        
+        .status-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            background: #007bff;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .test-results {
+            margin-top: 2rem;
+        }
+        
+        .test-result {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.5rem;
+            border: 1px solid;
+        }
+        
+        .test-success {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .test-error {
+            background: rgba(220, 53, 69, 0.1);
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .test-info {
+            background: rgba(0, 123, 255, 0.1);
+            border-color: #007bff;
+            color: #004085;
+        }
+        
+        .test-result small {
+            margin-left: auto;
+            opacity: 0.7;
+        }
+        
+        .error {
+            color: #dc3545;
+            font-style: italic;
+        }
+    </style>
+</body>
+</html>

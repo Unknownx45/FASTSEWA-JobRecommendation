@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your personalized government exam dashboard with exam recommendations, deadlines, and results based on your interests.">
+    <meta name="keywords" content="dashboard, government exams, personalized, exam recommendations, results">
+    <meta name="author" content="Government Exam Info">
+    <title>Dashboard - Government Exam Information</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <!-- Header -->
+    <header class="dashboard-header" role="banner">
+        <nav class="dashboard-nav" role="navigation" aria-label="Dashboard navigation">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <a href="index.html" class="brand-link" aria-label="Government Exam Info Home">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <span>GovExam Info</span>
+                    </a>
+                </div>
+                
+                <div class="nav-menu" id="navMenu">
+                    <ul class="nav-list" role="menubar">
+                        <li class="nav-item" role="none">
+                            <a href="#dashboard-overview" class="nav-link active" role="menuitem">
+                                <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a href="#my-exams" class="nav-link" role="menuitem">
+                                <i class="fas fa-bookmark" aria-hidden="true"></i>
+                                My Exams
+                            </a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a href="#notifications" class="nav-link" role="menuitem">
+                                <i class="fas fa-bell" aria-hidden="true"></i>
+                                Notifications
+                                <span class="notification-badge" id="notificationBadge">3</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="nav-user">
+                    <div class="user-menu" id="userMenu">
+                        <button class="user-button" id="userButton" aria-label="User menu" aria-expanded="false">
+                            <div class="user-avatar">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                            </div>
+                            <span class="user-name" id="userNameNav">Loading...</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        
+                        <div class="user-dropdown" id="userDropdown" role="menu">
+                            <a href="#" class="dropdown-item" role="menuitem" data-action="edit-profile">
+                                <i class="fas fa-user-edit" aria-hidden="true"></i>
+                                Edit Profile
+                            </a>
+                            <a href="#" class="dropdown-item" role="menuitem" onclick="showSettings()">
+                                <i class="fas fa-cog" aria-hidden="true"></i>
+                                Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item" role="menuitem" onclick="logout()">
+                                <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                    <span class="hamburger"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main" role="main">
+        <!-- Welcome Section -->
+        <section class="welcome-section" id="dashboard-overview">
+            <div class="container">
+                <div class="welcome-content">
+                    <h1 class="welcome-title">
+                        Welcome back, <span id="userName">User</span>!
+                    </h1>
+                    <p class="welcome-subtitle">
+                        Here's what's happening with your government exam journey.
+                        Domain: <span id="userDomain">Loading...</span>
+                    </p>
+                </div>
+                
+                <div id="quickStats">
+                    <!-- Quick stats will be populated by UIController -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommended Exams Section -->
+        <section class="recommended-exams">
+            <div class="container">
+                <div id="examRecommendations">
+                    <!-- Exam recommendations will be populated by UIController -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Application Deadlines Section -->
+        <section class="deadlines-section">
+            <div class="container">
+                <div id="upcomingDeadlines">
+                    <!-- Upcoming deadlines will be populated by UIController -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Results Section -->
+        <section class="results-section">
+            <div class="container">
+                <div id="recentResults">
+                    <!-- Recent results will be populated by UIController -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Summary Section -->
+        <section class="profile-section">
+            <div class="container">
+                <div id="profileSummary">
+                    <!-- Profile summary will be populated by UIController -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Profile Incomplete Modal -->
+    <div class="modal" id="profileIncompleteModal" role="dialog" aria-labelledby="profile-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="profile-title" class="modal-title">
+                    <i class="fas fa-user-edit" aria-hidden="true"></i>
+                    Complete Your Profile
+                </h2>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">
+                    To get personalized exam recommendations, please complete your profile with your educational details and domain of interest.
+                </p>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">
+                        Later
+                    </button>
+                    <a href="profile-setup.html" class="btn btn-primary">
+                        Complete Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-title" class="modal-title">
+                    <i class="fas fa-cog" aria-hidden="true"></i>
+                    Settings
+                </h2>
+                <button class="modal-close" onclick="closeSettings()" aria-label="Close modal">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="emailNotifications" class="checkbox-input" checked>
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">Email notifications for exam updates</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="deadlineReminders" class="checkbox-input" checked>
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">Deadline reminder notifications</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="resultNotifications" class="checkbox-input" checked>
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-text">Result announcement notifications</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notificationFrequency" class="form-label">Notification Frequency</label>
+                        <select id="notificationFrequency" class="form-select">
+                            <option value="immediate">Immediate</option>
+                            <option value="daily">Daily Digest</option>
+                            <option value="weekly">Weekly Summary</option>
+                        </select>
+                    </div>
+                </form>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeSettings()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/error-handler.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/profile-manager.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const dataManager = new DataManager();
+                const authManager = new AuthenticationManager(dataManager);
+                const validationManager = new ValidationManager();
+                const uiController = new UIController(dataManager, authManager);
+                const profileManager = new ProfileManager(dataManager, authManager, validationManager);
+                
+                // Store globally for access from onclick handlers
+                window.GovExamApp = {
+                    dataManager: dataManager,
+                    authManager: authManager,
+                    validationManager: validationManager,
+                    uiController: uiController,
+                    profileManager: profileManager,
+                    ui: {
+                        showNotification: function(message, type = 'info') {
+                            // Simple notification system
+                            const notification = document.createElement('div');
+                            notification.className = `notification notification-${type}`;
+                            notification.innerHTML = `
+                                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                                <span>${message}</span>
+                                <button onclick="this.parentElement.remove()" aria-label="Close notification">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            `;
+                            
+                            document.body.appendChild(notification);
+                            
+                            // Auto-remove after 5 seconds
+                            setTimeout(() => {
+                                if (notification.parentElement) {
+                                    notification.remove();
+                                }
+                            }, 5000);
+                        }
+                    }
+                };
+                
+                // Set up router with auth manager
+                if (window.GovExamApp.router) {
+                    window.GovExamApp.router.setAuthManager(authManager);
+                }
+                
+                // Setup navigation
+                setupNavigation();
+                
+            } catch (error) {
+                console.error('Failed to initialize dashboard:', error);
+                document.body.innerHTML = `
+                    <div class="error-page">
+                        <h1>Dashboard Error</h1>
+                        <p>Failed to load dashboard. Please refresh the page or contact support.</p>
+                        <button onclick="location.reload()" class="btn btn-primary">Refresh Page</button>
+                    </div>
+                `;
+            }
+        });
+        
+        // Navigation functions
+        function setupNavigation() {
+            // User menu toggle
+            const userButton = document.getElementById('userButton');
+            const userDropdown = document.getElementById('userDropdown');
+            
+            if (userButton && userDropdown) {
+                userButton.addEventListener('click', function() {
+                    const isExpanded = userButton.getAttribute('aria-expanded') === 'true';
+                    userButton.setAttribute('aria-expanded', !isExpanded);
+                    userDropdown.style.display = isExpanded ? 'none' : 'block';
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!userButton.contains(event.target) && !userDropdown.contains(event.target)) {
+                        userButton.setAttribute('aria-expanded', 'false');
+                        userDropdown.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Mobile navigation toggle
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.getElementById('navMenu');
+            
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', function() {
+                    const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+                    navToggle.setAttribute('aria-expanded', !isExpanded);
+                    navMenu.classList.toggle('active');
+                });
+            }
+        }
+        
+        // Modal functions
+        function showSettings() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+            }
+        }
+        
+        function closeSettings() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+            }
+        }
+        
+        function saveSettings() {
+            // Get form values
+            const emailNotifications = document.getElementById('emailNotifications').checked;
+            const deadlineReminders = document.getElementById('deadlineReminders').checked;
+            const resultNotifications = document.getElementById('resultNotifications').checked;
+            const notificationFrequency = document.getElementById('notificationFrequency').value;
+            
+            // Save to localStorage (in a real app, this would be saved to backend)
+            const settings = {
+                emailNotifications,
+                deadlineReminders,
+                resultNotifications,
+                notificationFrequency
+            };
+            
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            
+            if (window.GovExamApp && window.GovExamApp.ui) {
+                window.GovExamApp.ui.showNotification('Settings saved successfully!', 'success');
+            }
+            
+            closeSettings();
+        }
+        
+        function logout() {
+            if (window.GovExamApp && window.GovExamApp.authManager) {
+                window.GovExamApp.authManager.logout();
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

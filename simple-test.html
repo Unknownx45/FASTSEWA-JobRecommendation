@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Data Layer Test</title>
+</head>
+<body>
+    <h1>Simple Data Layer Test</h1>
+    <div id="output"></div>
+    
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script>
+        function log(message) {
+            document.getElementById('output').innerHTML += message + '<br>';
+            console.log(message);
+        }
+        
+        try {
+            log('Testing data layer...');
+            
+            // Test 1: Check classes exist
+            if (typeof DataManager !== 'undefined') {
+                log('✅ DataManager class loaded');
+            } else {
+                log('❌ DataManager class not found');
+            }
+            
+            if (typeof User !== 'undefined') {
+                log('✅ User class loaded');
+            } else {
+                log('❌ User class not found');
+            }
+            
+            if (typeof Exam !== 'undefined') {
+                log('✅ Exam class loaded');
+            } else {
+                log('❌ Exam class not found');
+            }
+            
+            // Test 2: Create DataManager instance
+            const dm = new DataManager();
+            log('✅ DataManager instance created');
+            
+            // Test 3: Create User instance
+            const user = new User({
+                email: 'test@example.com',
+                password: 'test123',
+                role: 'user'
+            });
+            log('✅ User instance created');
+            
+            // Test 4: Validate user
+            const validation = user.validate();
+            if (validation.isValid) {
+                log('✅ User validation passed');
+            } else {
+                log('❌ User validation failed: ' + validation.errors.join(', '));
+            }
+            
+            log('🎉 Basic tests completed successfully!');
+            
+        } catch (error) {
+            log('❌ Error: ' + error.message);
+        }
+    </script>
+</body>
+</html>

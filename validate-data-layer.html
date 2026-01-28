@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Layer Validation</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #1a1a1a;
+            color: #00ff00;
+        }
+        .container {
+            background: #000;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        h1 {
+            color: #00ff00;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-output {
+            background-color: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        .button {
+            background-color: #00aa00;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            font-family: inherit;
+        }
+        .button:hover {
+            background-color: #00cc00;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #00aa00;
+            color: white;
+        }
+        .status.error {
+            background-color: #aa0000;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Data Layer Validation - Task 4 Checkpoint</h1>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <button class="button" onclick="runValidation()">🧪 Run Validation</button>
+            <button class="button" onclick="clearOutput()">🗑️ Clear</button>
+        </div>
+        
+        <div id="testOutput" class="test-output">Click "Run Validation" to test the data layer...</div>
+        
+        <div id="status" class="status" style="display: none;">
+            Ready to validate...
+        </div>
+    </div>
+
+    <!-- Load the required JavaScript files -->
+    <script src="js/models.js"></script>
+    <script src="js/data-manager.js"></script>
+
+    <script>
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+        }
+
+        function log(message) {
+            const output = document.getElementById('testOutput');
+            output.textContent += message + '\n';
+        }
+
+        function clearOutput() {
+            document.getElementById('testOutput').textContent = '';
+            document.getElementById('status').style.display = 'none';
+        }
+
+        function runValidation() {
+            clearOutput();
+            updateStatus('Running validation...', 'info');
+            
+            let passed = 0;
+            let total = 0;
+            
+            try {
+                log('🔍 DATA LAYER CHECKPOINT VALIDATION');
+                log('=====================================\n');
+                
+                // Test 1: Check class availability
+                total++;
+                log('Test 1: Checking class availability...');
+                if (typeof DataManager !== 'undefined' && 
+                    typeof User !== 'undefined' && 
+                    typeof Exam !== 'undefined' && 
+                    typeof DataIntegrityChecker !== 'undefined') {
+                    log('✅ All required classes are available');
+                    passed++;
+                } else {
+                    log('❌ Some classes are missing');
+                    log(`  DataManager: ${typeof DataManager !== 'undefined' ? 'OK' : 'MISSING'}`);
+                    log(`  User: ${typeof User !== 'undefined' ? 'OK' : 'MISSING'}`);
+                    log(`  Exam: ${typeof Exam !== 'undefined' ? 'OK' : 'MISSING'}`);
+                    log(`  DataIntegrityChecker: ${typeof DataIntegrityChecker !== 'undefined' ? 'OK' : 'MISSING'}`);
+                }
+                log('');
+                
+                // Test 2: DataManager initialization
+                total++;
+                log('Test 2: DataManager initialization...');
+                try {
+                    const dm = new DataManager();
+                    if (dm && dm.storageKeys && dm.storageKeys.USERS && dm.storageKeys.EXAMS) {
+                        log('✅ DataManager initialized successfully');
+                        log(`  Storage keys: ${Object.keys(dm.storageKeys).join(', ')}`);
+                        passed++;
+                    } else {
+                        log('❌ DataManager initialization incomplete');
+                    }
+                } catch (error) {
+                    log(`❌ DataManager initialization failed: ${error.message}`);
+                }
+                log('');
+                
+                // Test 3: User model validation
+                total++;
+                log('Test 3: User model functionality...');
+                try {
+                    const user = new User({
+                        email: 'test@example.com',
+                        password: 'testpass123',
+                        role: 'user',
+                        profile: {
+                            fullName: 'Test User',
+                            dateOfBirth: '1990-01-01',
+                            educationDetails: 'Bachelor Degree',
+                            caste: 'General',
+                            domainOfInterest: 'Civil Services'
+                        }
+                    });
+                    
+                    const validation = user.validate();
+                    if (validation.isValid) {
+                        log('✅ User model validation passed');
+                        
+                        // Test serialization
+                        const serialized = user.serialize();
+                        const deserialized = User.deserialize(serialized);
+                        if (deserialized.email === user.email) {
+                            log('✅ User serialization/deserialization works');
+                            passed++;
+                        } else {
+                            log('❌ User serialization/deserialization failed');
+                        }
+                    } else {
+                        log(`❌ User validation failed: ${validation.errors.join(', ')}`);
+                    }
+                } catch (error) {
+                    log(`❌ User model test failed: ${error.message}`);
+                }
+                log('');
+                
+                // Test 4: Exam model validation
+                total++;
+                log('Test 4: Exam model functionality...');
+                try {
+                    const exam = new Exam({
+                        title: 'Test Exam 2024',
+                        description: 'This is a test exam for validation purposes',
+                        domain: 'Civil Services',
+                        applicationFee: 100,
+                        applicationDeadline: '2024-03-15',
+                        examDate: '2024-06-02',
+                        resultDate: '2024-08-15',
+                        eligibilityCriteria: ['Graduate degree required'],
+                        createdBy: 'admin'
+                    });
+                    
+                    const validation = exam.validate();
+                    if (validation.isValid) {
+                        log('✅ Exam model validation passed');
+                        
+                        // Test serialization
+                        const serialized = exam.serialize();
+                        const deserialized = Exam.deserialize(serialized);
+                        if (deserialized.title === exam.title) {
+                            log('✅ Exam serialization/deserialization works');
+                            passed++;
+                        } else {
+                            log('❌ Exam serialization/deserialization failed');
+                        }
+                    } else {
+                        log(`❌ Exam validation failed: ${validation.errors.join(', ')}`);
+                    }
+                } catch (error) {
+                    log(`❌ Exam model test failed: ${error.message}`);
+                }
+                log('');
+                
+                // Test 5: DataManager CRUD operations
+                total++;
+                log('Test 5: DataManager CRUD operations...');
+                try {
+                    const dm = new DataManager();
+                    
+                    // Test basic storage
+                    const testData = { test: 'value', timestamp: Date.now() };
+                    const setResult = dm.setItem('test_key', testData);
+                    const getData = dm.getItem('test_key');
+                    
+                    if (setResult && getData && getData.test === 'value') {
+                        log('✅ Basic storage operations work');
+                        
+                        // Test user operations
+                        const userData = {
+                            email: 'checkpoint@test.com',
+                            password: 'testpass123',
+                            role: 'user',
+                            profile: {
+                                fullName: 'Checkpoint User',
+                                dateOfBirth: '1990-01-01',
+                                educationDetails: 'Test Education',
+                                caste: 'General',
+                                domainOfInterest: 'Civil Services'
+                            }
+                        };
+                        
+                        const savedUser = dm.saveUser(userData);
+                        if (savedUser && savedUser.id) {
+                            log('✅ User save operation works');
+                            
+                            const retrievedUser = dm.getUser(savedUser.id);
+                            if (retrievedUser && retrievedUser.id === savedUser.id) {
+                                log('✅ User retrieval works');
+                                passed++;
+                            } else {
+                                log('❌ User retrieval failed');
+                            }
+                        } else {
+                            log('❌ User save operation failed');
+                        }
+                    } else {
+                        log('❌ Basic storage operations failed');
+                    }
+                } catch (error) {
+                    log(`❌ DataManager CRUD test failed: ${error.message}`);
+                }
+                log('');
+                
+                // Test 6: Data integrity checking
+                total++;
+                log('Test 6: Data integrity checking...');
+                try {
+                    // Create mock data manager for testing
+                    const mockDataManager = {
+                        storageKeys: { USERS: 'users', EXAMS: 'exams' },
+                        getItem: function(key) {
+                            if (key === 'users') {
+                                return [
+                                    { id: 'user_1', email: 'valid@example.com', role: 'user' },
+                                    { email: 'invalid@example.com' } // Missing required fields
+                                ];
+                            }
+                            return [];
+                        },
+                        getCurrentSession: () => ({ userId: 'user_1', email: 'test@example.com' })
+                    };
+                    
+                    const result = DataIntegrityChecker.checkAllData(mockDataManager);
+                    if (!result.isValid && result.errors.length > 0) {
+                        log('✅ Data integrity checker detects corruption correctly');
+                        log(`  Found ${result.errors.length} errors and ${result.corruptedItems.length} corrupted items`);
+                        passed++;
+                    } else {
+                        log('❌ Data integrity checker should have detected corruption');
+                    }
+                } catch (error) {
+                    log(`❌ Data integrity test failed: ${error.message}`);
+                }
+                log('');
+                
+                // Summary
+                log('=====================================');
+                log(`📊 VALIDATION RESULTS: ${passed}/${total} tests passed`);
+                log('=====================================\n');
+                
+                if (passed === total) {
+                    log('🎉 ALL TESTS PASSED!');
+                    log('✅ Data layer is functioning correctly');
+                    log('✅ DataManager CRUD operations work');
+                    log('✅ User and Exam models validate properly');
+                    log('✅ Data serialization/deserialization works');
+                    log('✅ Data integrity checking works');
+                    log('');
+                    log('🚀 Ready to proceed to authentication and UI components!');
+                    updateStatus('✅ All tests passed! Data layer is ready.', 'success');
+                } else {
+                    log(`❌ ${total - passed} tests failed`);
+                    log('🔧 Data layer needs attention before proceeding');
+                    updateStatus(`❌ ${total - passed} tests failed`, 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Validation failed: ${error.message}`);
+                log(`Stack trace: ${error.stack}`);
+                updateStatus('❌ Validation failed', 'error');
+            }
+        }
+
+        // Auto-run validation when page loads
+        window.addEventListener('load', function() {
+            setTimeout(runValidation, 1000);
+        });
+    </script>
+</body>
+</html>
